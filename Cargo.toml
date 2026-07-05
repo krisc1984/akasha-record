@@ -1,0 +1,134 @@
+[package]
+name = "akasha-record"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.94"
+authors = ["Akasha Record Team"]
+description = "Multi-agent 模拟驱动的无限故事引擎 — 让故事发生，而不是让 AI 写故事。"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/akasha-record/akasha-record"
+publish = false
+exclude = ["dist", "build", "assets"]
+
+[workspace]
+
+[build-dependencies]
+embed-resource = "1"
+
+# Profile used by trunk (it doesn't support custom profiles) and by the
+# template's release pipeline. Keep the template's defaults.
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.dev]
+opt-level = 1
+
+[features]
+# ── Default：开发模式 + Mock 后端 ──
+default = ["dev", "mock-agent"]
+dev = ["bevy/dynamic_linking"]
+
+# ── Coding Agent 后端（仅 desktop）──
+mock-agent = []
+opencode = []
+claude-code = []
+aider = []
+mcp = []
+raw-llm = []
+
+# ── 一次性打开所有后端（仅 desktop）──
+all = ["mock-agent", "opencode", "claude-code", "aider", "mcp", "raw-llm"]
+
+# ── 世界观导入 / 附加解析（仅 desktop：依赖 tokio::fs + 正则）──
+world-import = []
+
+# ── 引擎核心（使用本地 Bevy 0.20 源码）──
+# 0.20 的 feature 名称与 0.18 兼容；模板里的 default_app / 2d_api / ui_api /
+# bevy_winit / bevy_gilrs / webgl2 / multi_threaded / sysinfo_plugin 全部保留。
+[dependencies]
+bevy = { path = "..", default-features = false, features = [
+    "default_app",
+    "default_platform",
+    "2d_api",
+    "2d_bevy_render",
+    "ui_api",
+    "ui_bevy_render",
+    "scene",
+    "picking",
+    "bevy_winit",
+    "bevy_gilrs",
+    "bevy_audio",
+    "vorbis",
+    "default_font",
+    "multi_threaded",
+    "webgpu",
+    "png",
+    "hdr",
+    "bevy_log",
+    "bevy_state",
+    "bevy_clipboard",
+] }
+
+# Winit 是 0.30.x（bevy 0.20 用的版本），用来取 `winit::window::Icon` 设窗口图标
+winit = { version = "0.30", default-features = false }
+
+# 图片解码（窗口图标 / SillyTavern PNG card / World Import）
+image = { version = "0.25", default-features = false }
+
+# Bevy 内部 log 配置（与模板对齐）
+log = { version = "0.4", features = ["max_level_debug", "release_max_level_warn"] }
+
+# 浏览器中打开外链
+webbrowser = { version = "1", default-features = false, features = ["hardened"] }
+
+# ── 序列化 / JSON 持久化（Phase 1 核心）──
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_yaml = "0.9"
+json-patch = "3.0"
+
+# ── 工具 ──
+uuid = { version = "1.11", features = ["v4", "serde"] }
+thiserror = "2.0"
+anyhow = "1.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+chrono = { version = "0.4", features = ["serde"] }
+async-trait = "0.1"
+async-channel = "2.3"
+futures = "0.3"
+rand = "0.9"
+regex = "1.11"
+base64 = "0.22"
+
+# ── 仅 desktop 端依赖（tokio 运行时、文件系统监听、reqwest、LLM SDK）──
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+tokio = { version = "1.48", features = ["full"] }
+notify = "8.0"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+async-openai = { version = "0.28", default-features = false, features = ["rustls"] }
+walkdir = "2.5"
+directories = "5.0"
+cpal = "0.15"
+rodio = "0.20"
+candle-core = "0.9"
+candle-nn = "0.9"
+
+# ── 仅 wasm 端依赖（gloo-net 替代 reqwest；wasm-bindgen-futures 替代 tokio）──
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+gloo-net = { version = "0.5", default-features = false, features = ["http"] }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+getrandom = { version = "0.3", features = ["wasm_js"] }
+
+# ── 仅 desktop 端的 dev-dependencies（tokio::test 不能在 wasm 上跑）──
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+tempfile = "3.10"
+tokio = { version = "1.48", features = ["macros", "rt-multi-thread", "fs", "process", "io-util", "sync", "time"] }

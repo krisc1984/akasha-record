@@ -1,0 +1,7 @@
+[toolchain]
+# 本地 Bevy 源码（`../`）用到了 nightly-only 的 `alloc_layout_extra` 等 feature，
+# 因此 akasha-record 也必须使用 nightly 编译。
+# 若之后升级到发布的 Bevy crate，可考虑改回 stable。
+channel = "nightly"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

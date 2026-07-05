@@ -1,0 +1,29 @@
+# Rust
+/target
+Cargo.lock
+
+# ── 阿卡夏记录 —— 运行时产物 ──────────────────────────
+# 每个世界都是自包含目录，玩家产生的数据不应进版本控制。
+# 若需在仓库里放"示例世界"，可用 !worlds/example/ 之类的白名单反向覆盖。
+/worlds/*/chat_log.json
+/worlds/*/snapshot.json
+/worlds/*/memory/
+/worlds/*/inbox/
+
+# Coding Agent 后端产物（reply_agent / editor_agent 落盘）
+**/inbox/response.txt
+**/inbox/pending_lore.jsonl
+
+# 运行时日志
+*.log
+stdout.txt
+stderr.txt
+logs.txt
+
+# 构建产物
+/dist/
+
+# 编辑器 / OS
+*.swp
+.DS_Store
+Thumbs.db

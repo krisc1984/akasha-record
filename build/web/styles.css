@@ -1,0 +1,52 @@
+body, html { height: 100%; }
+body {
+    background-color: #0c0a08;
+    color: #d6c08a;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+.game-container {
+    width: min(96vw, 1280px);
+    height: min(90vh, 720px);
+    aspect-ratio: 16 / 9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    background: radial-gradient(ellipse at center, #1a1410 0%, #0c0a08 80%);
+    border: 1px solid #3a2f20;
+    border-radius: 8px;
+    box-shadow: 0 0 48px rgba(214, 192, 138, 0.15);
+}
+.lds-dual-ring {
+    display: inline-block;
+    position: absolute;
+    left: 0; right: 0;
+    margin: auto;
+    width: 80px;
+    height: 80px;
+    pointer-events: none;
+}
+.lds-dual-ring:after {
+    content: " ";
+    display: block;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 6px solid #d6c08a;
+    border-color: #d6c08a transparent #d6c08a transparent;
+    animation: lds-dual-ring 1.2s linear infinite;
+}
+@keyframes lds-dual-ring {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+#bevy {
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: block;
+}

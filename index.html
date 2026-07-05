@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+        <title>阿卡夏记录 — Akasha Record</title>
+        <link data-trunk rel="copy-dir" href="assets"/>
+        <link data-trunk rel="copy-dir" href="credits"/>
+        <link data-trunk rel="copy-file" href="build/windows/icon.ico"/>
+        <link rel="icon" href="icon.ico">
+        <link data-trunk rel="inline" href="build/web/styles.css"/>
+        <style>
+            #err-box {
+                position: fixed;
+                top: 8px; left: 8px; right: 8px;
+                max-height: 60vh;
+                padding: 12px 16px;
+                background: rgba(60, 20, 20, 0.92);
+                color: #ffd9d9;
+                font-family: ui-monospace, Menlo, Consolas, monospace;
+                font-size: 13px;
+                line-height: 1.45;
+                border: 1px solid #a04040;
+                border-radius: 6px;
+                white-space: pre-wrap;
+                overflow: auto;
+                display: none;
+                z-index: 9999;
+            }
+        </style>
+    </head>
+    <body>
+        <link data-trunk rel="inline" href="build/web/sound.js"/>
+        <div class="game-container">
+            <div class="lds-dual-ring"></div>
+            <canvas id="bevy">
+                Javascript and support for canvas is required
+            </canvas>
+        </div>
+        <pre id="err-box"></pre>
+
+        <script>
+        (function () {
+            var box = document.getElementById('err-box');
+            function show(msg) {
+                box.style.display = 'block';
+                box.textContent = (box.textContent ? box.textContent + '\n\n' : '') + msg;
+            }
+            window.addEventListener('error', function (e) {
+                show('[window.error] ' + (e.message || e.error && e.error.stack || String(e)));
+            });
+            window.addEventListener('unhandledrejection', function (e) {
+                show('[unhandledrejection] ' + (e.reason && e.reason.stack || String(e.reason)));
+            });
+            var origErr = console.error.bind(console);
+            console.error = function () {
+                var args = Array.prototype.slice.call(arguments);
+                var msg = args.map(function (a) {
+                    if (a && a.stack) return a.stack;
+                    if (a instanceof Error) return a.message;
+                    try { return JSON.stringify(a); } catch (_) { return String(a); }
+                }).join(' ');
+                show('[console.error] ' + msg);
+                origErr.apply(null, args);
+            };
+            try {
+                var c = document.createElement('canvas');
+                var gl2 = c.getContext('webgl2');
+                if (!gl2) {
+                    show('【启动失败】浏览器没有 WebGL2。\n请用最新版 Chrome / Edge / Firefox，或在 chrome://flags 启用 WebGL2 / hardware acceleration。');
+                }
+            } catch (e) {
+                show('【启动失败】WebGL2 自检异常：' + e.message);
+            }
+            if (!('gpu' in navigator)) {
+                show('【提示】navigator.gpu 不可用 — WebGPU 未启用或被 flag 关。\n打开 chrome://flags/#enable-unsafe-webgpu 设为 Enabled 后重启浏览器。');
+            }
+            window.addEventListener('TrunkApplicationStarted', function () {
+                var sp = document.querySelector('.lds-dual-ring');
+                if (sp) sp.style.display = 'none';
+            });
+        })();
+        </script>
+    </body>
+</html>
